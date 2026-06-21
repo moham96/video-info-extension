@@ -1,0 +1,92 @@
+:root {
+  --bg: #0f172a;
+  --panel: #1e293b;
+  --muted: #94a3b8;
+  --fg: #f1f5f9;
+  --accent: #60a5fa;
+  --border: rgba(255, 255, 255, 0.08);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font: 500 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+header, footer {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 32px 20px 12px 20px;
+}
+header h1 { margin: 0 0 8px 0; font-size: 22px; }
+header p { margin: 6px 0; color: var(--muted); }
+header .hint { font-size: 13px; color: var(--accent); }
+footer { padding-top: 24px; padding-bottom: 32px; color: var(--muted); font-size: 12.5px; }
+footer a { color: var(--accent); text-decoration: none; }
+
+main {
+  display: grid;
+  gap: 20px;
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 8px 20px 32px 20px;
+  grid-template-columns: 1fr;
+}
+@media (min-width: 760px) {
+  main { grid-template-columns: 1fr 1fr; }
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px;
+  overflow: hidden;
+}
+.card .meta { display: flex; flex-direction: column; gap: 6px; }
+.card h2 { margin: 0; font-size: 16px; }
+.card p { margin: 0; color: var(--muted); font-size: 13px; }
+.card .url {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11.5px;
+  color: var(--muted);
+  word-break: break-all;
+}
+.card video {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  background: #000;
+  border-radius: 6px;
+  display: block;
+}
+
+.tag {
+  display: inline-block;
+  align-self: flex-start;
+  font-size: 10.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 3px 7px;
+  border-radius: 4px;
+  color: #fff;
+}
+.tag-mp4   { background: #2563eb; }
+.tag-webm  { background: #15803d; }
+.tag-hls   { background: #b45309; }
+.tag-dash  { background: #9333ea; }
+.tag-ts    { background: #be123c; }
+.tag-mov   { background: #475569; }
+
+code {
+  background: rgba(255, 255, 255, 0.05);
+  padding: 1px 5px;
+  border-radius: 3px;
+  font-size: 12px;
+}

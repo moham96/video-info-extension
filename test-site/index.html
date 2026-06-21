@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Video Info — Test Site</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="style.css" />
+  <!-- hls.js for Chrome/Brave (Safari plays HLS natively). dash.js for DASH. -->
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.15/dist/hls.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dashjs@4.7.4/dist/dash.all.min.js"></script>
+</head>
+<body>
+  <header>
+    <h1>Video Info — Test Site</h1>
+    <p>
+      Each card below loads a known sample stream so you can sanity-check that
+      the Video Info extension detects the right format and metadata. Start
+      playback (or click "Probe") and the overlay pill should appear on top of
+      each player.
+    </p>
+    <p class="hint">
+      Tip: open the extension popup (toolbar icon) to see every detected stream
+      on this page in one list.
+    </p>
+  </header>
+
+  <main>
+    <!-- ───── Progressive MP4 (ISOBMFF, H.264 + AAC) ───── -->
+    <section class="card" data-format="MP4">
+      <div class="meta">
+        <span class="tag tag-mp4">MP4</span>
+        <h2>Progressive MP4 (H.264 + AAC)</h2>
+        <p>Single-file ISOBMFF download via HTTP. The extension should fetch the first ~256 KiB
+           (and tail bytes if the <code>moov</code> box is at the end) to read every track.</p>
+        <p class="url">https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/360/Big_Buck_Bunny_360_10s_1MB.mp4</p>
+      </div>
+      <video controls preload="metadata"
+             src="https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/360/Big_Buck_Bunny_360_10s_1MB.mp4"></video>
+    </section>
+
+    <!-- ───── Progressive WebM (VP9 / Opus) ───── -->
+    <section class="card" data-format="WebM">
+      <div class="meta">
+        <span class="tag tag-webm">WebM</span>
+        <h2>Progressive WebM (VP9)</h2>
+        <p>EBML / Matroska container. The extension reads the EBML header + the <code>Segment</code>'s
+           <code>Info</code> (TimecodeScale, Duration) and <code>Tracks</code> (per-track CodecID,
+           PixelWidth/Height, SamplingFrequency, DefaultDuration → fps), and follows the
+           <code>SeekHead</code> if those elements aren't in the first 256 KiB.</p>
+        <p class="url">https://test-videos.co.uk/vids/bigbuckbunny/webm/vp9/360/Big_Buck_Bunny_360_10s_1MB.webm</p>
+      </div>
+      <video controls preload="metadata"
+             src="https://test-videos.co.uk/vids/bigbuckbunny/webm/vp9/360/Big_Buck_Bunny_360_10s_1MB.webm"></video>
+    </section>
+
+    <!-- ───── HLS with MPEG-TS segments ───── -->
+    <section class="card" data-format="HLS-TS">
+      <div class="meta">
+        <span class="tag tag-hls">HLS · TS</span>
+        <h2>HLS playlist with <code>.ts</code> segments</h2>
+        <p>Master playlist → media playlists → MPEG-TS chunks. The extension parses the manifest,
+           enumerates every variant, then range-fetches the first segment of the first variant and
+           runs the MPEG-TS parser (PAT → PMT → first PES → H.264 SPS / ADTS) to recover codec,
+           resolution and fps.</p>
+        <p class="url">https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8</p>
+      </div>
+      <video controls preload="metadata"
+             data-hls="https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"></video>
+    </section>
+
+    <!-- ───── HLS with fMP4 segments ───── -->
+    <section class="card" data-format="HLS-fMP4">
+      <div class="meta">
+        <span class="tag tag-hls">HLS · fMP4</span>
+        <h2>HLS playlist with fragmented MP4 (<code>.m4s</code>) segments</h2>
+        <p>Modern HLS. The extension parses the master playlist, then range-fetches the
+           <code>#EXT-X-MAP</code> initialization segment of the first variant — that single
+           init fMP4 has the codec strings, resolution, and per-track timescale.</p>
+        <p class="url">https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_fmp4/master.m3u8</p>
+      </div>
+      <video controls preload="metadata"
+             data-hls="https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_fmp4/master.m3u8"></video>
+    </section>
+
+    <!-- ───── DASH ───── -->
+    <section class="card" data-format="DASH">
+      <div class="meta">
+        <span class="tag tag-dash">DASH</span>
+        <h2>MPEG-DASH (<code>.mpd</code>)</h2>
+        <p>The extension parses the MPD XML (no DOMParser needed in a service worker — we use a
+           tiny hand-rolled walker), enumerates every <code>&lt;Representation&gt;</code> across all
+           <code>&lt;Period&gt;</code>s with bandwidth / resolution / fps / codec, then range-fetches
+           the highest-bandwidth video init segment and runs the MP4 parser over it for full track
+           detail.</p>
+        <p class="url">https://dash.akamaized.net/akamai/bbb_30fps/bbb_30fps.mpd</p>
+      </div>
+      <video controls preload="metadata"
+             data-dash="https://dash.akamaized.net/akamai/bbb_30fps/bbb_30fps.mpd"></video>
+    </section>
+
+    <!-- ───── Standalone MPEG-TS file ───── -->
+    <section class="card" data-format="MPEG-TS">
+      <div class="meta">
+        <span class="tag tag-ts">MPEG-TS</span>
+        <h2>Standalone MPEG-2 Transport Stream (<code>.ts</code>)</h2>
+        <p>Not playable natively in Chromium browsers (you'll see a broken player); the test
+           still exercises the extension's detection path. We deliberately <em>skip</em> per-segment
+           <code>.ts</code> URLs during HLS playback so we don't drown in noise, but
+           <a href="https://test-streams.mux.dev/x36xhzz/url_2/url_526/193039199_mp4_h264_aac_ld_7.ts" target="_blank" rel="noopener">opening
+           a <code>.ts</code> URL in a new tab</a> triggers a top-level navigation that the
+           extension treats as a standalone file and parses fully (PAT → PMT → SPS).</p>
+        <p class="url">https://test-streams.mux.dev/x36xhzz/url_8/193039199_mp4_h264_aac_hq_7.ts</p>
+      </div>
+      <video controls preload="metadata"
+             src="https://test-streams.mux.dev/x36xhzz/url_8/193039199_mp4_h264_aac_hq_7.ts"></video>
+    </section>
+
+    <!-- ───── MOV (QuickTime) ───── -->
+    <section class="card" data-format="MOV">
+      <div class="meta">
+        <span class="tag tag-mov">MOV</span>
+        <h2>QuickTime MOV</h2>
+        <p>Same ISOBMFF parser as MP4, but the <code>ftyp</code> major brand will read
+           <code>qt&nbsp;&nbsp;</code>. We expose that distinction in the format badge.</p>
+        <p class="url">https://download.samplelib.com/mp4/sample-5s.mp4 <em>(served as MP4 — most public MOV
+           URLs aren't durable; rename a copy locally if you want a true <code>.mov</code> test)</em></p>
+      </div>
+      <video controls preload="metadata"
+             src="https://download.samplelib.com/mp4/sample-5s.mp4"></video>
+    </section>
+  </main>
+
+  <footer>
+    <p>Public test streams courtesy of
+       <a href="https://test-streams.mux.dev/" target="_blank" rel="noopener">Mux</a>,
+       <a href="https://developer.apple.com/streaming/examples/" target="_blank" rel="noopener">Apple</a>,
+       <a href="https://commondatastorage.googleapis.com/" target="_blank" rel="noopener">Google</a>,
+       and <a href="https://test-videos.co.uk/" target="_blank" rel="noopener">test-videos.co.uk</a>.</p>
+  </footer>
+
+  <script src="setup.js"></script>
+</body>
+</html>

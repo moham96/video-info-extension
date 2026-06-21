@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Video Info</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header>
+    <h1>Video Info</h1>
+    <div id="status"></div>
+  </header>
+  <main id="list">
+    <div class="empty">Scanning for streams…</div>
+  </main>
+  <section id="debug" hidden>
+    <header class="debug-header">
+      <h2>Network log</h2>
+      <span id="debug-count"></span>
+    </header>
+    <div id="debug-list"></div>
+  </section>
+  <footer>
+    <button id="toggle-debug">Show network log</button>
+  </footer>
+  <script type="module" src="popup.ts"></script>
+</body>
+</html>
